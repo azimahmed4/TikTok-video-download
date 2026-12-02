@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikTok Downloader</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0d0f12;
+      --surface: #16191e;
+      --surface-2: #1f232a;
+      --border: #2a2f38;
+      --text-primary: #f1f3f5;
+      --text-secondary: #9aa1ac;
+      --btn-primary-bg: #e2e8f0;
+      --btn-primary-text: #0d0f12;
+      --btn-primary-hover: #cbd5e1;
+      --btn-secondary-bg: #232830;
+      --btn-secondary-hover: #2c323c;
+      --btn-accent-bg: #263238;
+      --btn-accent-text: #b2dfdb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    header h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    header p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    /* Pill Search Input */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      padding: 6px 6px 6px 18px;
+      gap: 8px;
+      margin-bottom: 18px;
+      transition: border-color 0.2s;
+    }
+
+    .search-bar:focus-within {
+      border-color: #4b5563;
+    }
+
+    input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      outline: none;
+      min-width: 0;
+    }
+
+    input::placeholder {
+      color: #646b75;
+    }
+
+    .paste-btn {
+      background-color: var(--surface-2);
+      color: var(--text-secondary);
+      border: none;
+      border-radius: 9999px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .paste-btn:hover {
+      color: var(--text-primary);
+      background-color: #292e37;
+    }
+
+    .submit-btn {
+      background-color: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border: none;
+      border-radius: 9999px;
+      padding: 10px 22px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+
+    .submit-btn:hover {
+      background-color: var(--btn-primary-hover);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .error-box {
+      background-color: #231719;
+      border: 1px solid #3f2327;
+      color: #e5a9af;
+      padding: 12px 18px;
+      border-radius: 16px;
+      text-align: center;
+      font-size: 0.88rem;
+      display: none;
+      margin-bottom: 18px;
+    }
+
+    /* Result Card */
+    .result-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .meta-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .thumb {
+      width: 84px;
+      height: 112px;
+      object-fit: cover;
+      border-radius: 14px;
+      background-color: var(--surface-2);
+      flex-shrink: 0;
+    }
+
+    .meta-details {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .author {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .caption {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+
+    .stats {
+      display: flex;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    /* Rounded Pill Action Buttons */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-pill {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      padding: 12px 20px;
+      border-radius: 9999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .btn-pill:active {
+      transform: scale(0.99);
+    }
+
+    .btn-main {
+      background-color: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+
+    .btn-main:hover {
+      background-color: var(--btn-primary-hover);
+    }
+
+    .btn-sub {
+      background-color: var(--btn-secondary-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-sub:hover {
+      background-color: var(--btn-secondary-hover);
+    }
+
+    .btn-audio {
+      background-color: var(--btn-accent-bg);
+      color: var(--btn-accent-text);
+    }
+
+    .btn-audio:hover {
+      background-color: #2f3e46;
+    }
+
+    /* Slideshow Images */
+    .gallery-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .img-card {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .img-card img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .img-dl-btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background-color: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border-radius: 9999px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    footer {
+      margin-top: 36px;
+      text-align: center;
+      color: #5c636e;
+      font-size: 0.78rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>TikTok Downloader</h1>
+      <p>Clean, fast & watermark-free video and photo downloads</p>
+    </header>
+
+    <div class="search-bar">
+      <input type="url" id="urlInput" placeholder="Paste TikTok link here..." />
+      <button class="paste-btn" onclick="pasteLink()">Paste</button>
+      <button class="submit-btn" id="fetchBtn" onclick="fetchTikTok()">Download</button>
+    </div>
+
+    <div id="errorBox" class="error-box"></div>
+
+    <div id="resultCard" class="result-card">
+      <div class="meta-row">
+        <img id="thumb" class="thumb" src="" alt="Thumbnail" />
+        <div class="meta-details">
+          <div>
+            <div id="author" class="author">@username</div>
+            <div id="caption" class="caption"></div>
+          </div>
+          <div class="stats">
+            <span id="views">0 views</span>
+            <span id="likes">0 likes</span>
+            <span id="comments">0 comments</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video Download Buttons -->
+      <div id="videoSection" class="actions" style="display:none;">
+        <a id="btnHd" class="btn-pill btn-main" href="#" target="_blank">Download HD Video (No Watermark)</a>
+        <a id="btnSd" class="btn-pill btn-sub" href="#" target="_blank">Download Standard Video</a>
+      </div>
+
+      <!-- Photo Slideshow Grid -->
+      <div id="imageSection" style="display:none;">
+        <div id="galleryCount" class="gallery-label">Photos</div>
+        <div id="imageGrid" class="image-grid"></div>
+      </div>
+
+      <!-- Audio Download Button -->
+      <div class="actions" style="margin-top: 10px;">
+        <a id="btnMp3" class="btn-pill btn-audio" href="#" target="_blank">Download Audio (MP3)</a>
+      </div>
+    </div>
+
+    <footer>
+      TikTok Media Downloader • Web & Telegram
+    </footer>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    function formatNum(num) {
+      if (!num) return '0';
+      if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+      if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+      return num.toString();
+    }
+
+    async function pasteLink() {
+      try {
+        const text = await navigator.clipboard.readText();
+        document.getElementById('urlInput').value = text;
+      } catch (e) {
+        alert('Please paste the link manually.');
+      }
+    }
+
+    async function fetchTikTok() {
+      const url = document.getElementById('urlInput').value.trim();
+      const btn = document.getElementById('fetchBtn');
+      const errorBox = document.getElementById('errorBox');
+      const resultCard = document.getElementById('resultCard');
+      const videoSection = document.getElementById('videoSection');
+      const imageSection = document.getElementById('imageSection');
+      const imageGrid = document.getElementById('imageGrid');
+
+      errorBox.style.display = 'none';
+      resultCard.style.display = 'none';
+      videoSection.style.display = 'none';
+      imageSection.style.display = 'none';
+      imageGrid.innerHTML = '';
+
+      if (!url) {
+        errorBox.textContent = 'Please enter a valid TikTok URL.';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Loading...';
+
+      try {
+        const res = await fetch(`/api/download?link=${encodeURIComponent(url)}`);
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.error || 'Unable to fetch media.');
+
+        document.getElementById('thumb').src = data.thumbnail || '';
+        document.getElementById('author').textContent = '@' + data.username;
+        document.getElementById('caption').textContent = data.title || 'TikTok Post';
+        document.getElementById('views').textContent = formatNum(data.views) + ' views';
+        document.getElementById('likes').textContent = formatNum(data.likes) + ' likes';
+        document.getElementById('comments').textContent = formatNum(data.comments) + ' comments';
+
+        if (data.type === 'images' && data.images?.length > 0) {
+          document.getElementById('galleryCount').textContent = `Slideshow Photos (${data.images.length})`;
+          data.images.forEach((imgUrl, index) => {
+            const item = document.createElement('div');
+            item.className = 'img-card';
+            item.innerHTML = `
+              <img src="${imgUrl}" alt="Photo ${index + 1}" loading="lazy" />
+              <a class="img-dl-btn" href="${imgUrl}" target="_blank">Download #${index + 1}</a>
+            `;
+            imageGrid.appendChild(item);
+          });
+          imageSection.style.display = 'block';
+        } else {
+          document.getElementById('btnHd').href = data.video_hd || '#';
+          document.getElementById('btnSd').href = data.video_sd || '#';
+          videoSection.style.display = 'flex';
+        }
+
+        const btnMp3 = document.getElementById('btnMp3');
+        if (data.music) {
+          btnMp3.href = data.music;
+          btnMp3.style.display = 'block';
+        } else {
+          btnMp3.style.display = 'none';
+        }
+
+        resultCard.style.display = 'block';
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Download';
+      }
+    }
+  </script>
+</body>
+</html>

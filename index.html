@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TikTok Downloader</title>
+  <title>TikSaveHD — TikTok Downloader</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -13,10 +13,11 @@
       --border: #273040;
       --text: #eef2f6;
       --muted: #8f9bb0;
-      --soft-accent: #d8e2ec;
-      --soft-accent-dark: #0c0f14;
-      --mint: #99d5c9;
-      --mint-bg: #172a2a;
+      --soft-accent: #5eead4;
+      --soft-accent-dark: #072622;
+      --mint: #5eead4;
+      --mint-bg: #132829;
+      --sky: #7dd3fc;
     }
 
     * {
@@ -54,15 +55,13 @@
     .hero-badge {
       width: 48px;
       height: 48px;
-      border-radius: 9999px;
+      border-radius: 16px;
       background-color: var(--mint-bg);
-      border: 1px solid #294846;
+      border: 1px solid #234748;
       color: var(--mint);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: 1.1rem;
       flex-shrink: 0;
     }
 
@@ -70,6 +69,7 @@
       font-size: 1.35rem;
       font-weight: 700;
       letter-spacing: -0.02em;
+      color: var(--text);
     }
 
     .hero p {
@@ -122,7 +122,7 @@
 
     .pill-paste {
       background-color: var(--card-2);
-      color: var(--text);
+      color: var(--sky);
       border: 1px solid var(--border);
     }
 
@@ -185,7 +185,7 @@
     .dl-author {
       font-size: 0.92rem;
       font-weight: 700;
-      color: var(--text);
+      color: var(--sky);
     }
 
     .dl-sub {
@@ -206,6 +206,35 @@
       border-radius: 9999px;
       cursor: pointer;
       font-size: 0.85rem;
+    }
+
+    /* In-App Media Player / Preview */
+    .inapp-player {
+      display: none;
+      background-color: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .inapp-player video,
+    .inapp-player audio,
+    .inapp-player img {
+      width: 100%;
+      border-radius: 12px;
+      max-height: 270px;
+      object-fit: contain;
+      background-color: var(--bg);
+    }
+
+    .inapp-player-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
     }
 
     /* 3-Column Action Grid */
@@ -243,7 +272,7 @@
     }
 
     .grid-btn.primary-tile:hover {
-      background-color: #c5d3e0;
+      background-color: #4ad8c2;
     }
 
     /* Slideshow Preview Box inside Card */
@@ -314,6 +343,7 @@
       border-radius: 12px;
       background-color: var(--card-2);
       border: 1px solid var(--border);
+      color: var(--mint);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -439,9 +469,14 @@
 <body>
   <div class="app">
     <div class="hero">
-      <div class="hero-badge">TT</div>
+      <div class="hero-badge" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3v12m0 0l-4-4m4 4l4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5 19h14" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
       <div>
-        <h1 id="appTitle">TikToks</h1>
+        <h1 id="appTitle">TikSaveHD</h1>
         <p id="appSubtitle">Save TikTok videos & photos in HD, no watermark</p>
       </div>
     </div>
@@ -481,11 +516,11 @@
 
         <div id="supportPanel" class="support-panel">
           <div style="font-size:0.78rem; color:var(--muted);">Network: <b>BNB Smart Chain (BSC / BEP-20) — USDT</b></div>
-          <div id="usdtAddress" class="usdt-box">0xYOUR_BSC_USDT_BEP20_ADDRESS_HERE</div>
+          <div id="usdtAddress" class="usdt-box">0x3af61433fdcbd65e24aa8f14b3cfefa858725203</div>
           <button class="pill-btn pill-paste" style="width:100%;" onclick="copyUsdt()">Copy BSC USDT Address</button>
         </div>
 
-        <a id="devChannelLink" class="menu-row" href="https://t.me/your_developer_channel" target="_blank">
+        <a id="devChannelLink" class="menu-row" href="https://t.me/azimahmed_dev" target="_blank">
           <div class="menu-left">
             <div class="menu-icon">📢</div>
             <div>
@@ -522,7 +557,7 @@
 
     <!-- FEEDBACK -->
     <div class="feedback-card">
-      <div id="feedbackQ" class="feedback-title">Enjoying this downloader?</div>
+      <div id="feedbackQ" class="feedback-title">Enjoying @TikSaveHD_bot?</div>
       <div class="thumb-row">
         <button id="likeBtn" class="thumb-btn" onclick="sendFeedback('up')">👍</button>
         <button id="dislikeBtn" class="thumb-btn" onclick="sendFeedback('down')">👎</button>
@@ -530,7 +565,7 @@
     </div>
 
     <div class="disclaimer">
-      Independent tool, not affiliated with TikTok.<br />
+      @TikSaveHD_bot is an independent tool, not affiliated with TikTok.<br />
       Content may be protected by copyright. Only save media you have rights to use.<br />
       <a href="#" onclick="reportLast(event)">Report an issue</a>
     </div>
@@ -545,6 +580,7 @@
     // ======= CONFIGURE YOUR DETAILS HERE =======
     const BSC_USDT_ADDRESS = "0x3af61433fdcbd65e24aa8f14b3cfefa858725203";
     const DEVELOPER_CHANNEL_URL = "https://t.me/azimahmed_dev";
+    const BOT_USERNAME = "TikSaveHD_bot";
     // =========================================
 
     document.getElementById("usdtAddress").textContent = BSC_USDT_ADDRESS;
@@ -572,6 +608,14 @@
     }
 
     async function readClipboardSafe() {
+      if (tg && typeof tg.readTextFromClipboard === "function") {
+        try {
+          const val = await new Promise((resolve) => {
+            tg.readTextFromClipboard((text) => resolve(text || ""));
+          });
+          if (val && val.trim()) return val.trim();
+        } catch (_) {}
+      }
       if (navigator.clipboard && navigator.clipboard.readText) {
         try {
           const txt = await navigator.clipboard.readText();
@@ -582,13 +626,16 @@
     }
 
     async function pasteOnly() {
+      clearError();
       const input = document.getElementById("urlInput");
       input.focus();
       const clip = await readClipboardSafe();
       if (clip) {
         input.value = clip;
       } else {
-        input.placeholder = "Tap & hold or press Ctrl+V to paste link...";
+        try {
+          document.execCommand("paste");
+        } catch (_) {}
       }
     }
 
@@ -649,14 +696,53 @@
       renderDownloads();
     }
 
-    function sendToChat(id) {
+    function sendToChat(id, mode = "all") {
       const item = downloads.find((d) => d.id === id);
       if (!item) return;
-      const shareUrl = item.video_hd || item.images?.[0] || item.sourceUrl;
-      if (tg && tg.openTelegramLink) {
-        tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent("@" + item.username)}`);
+      if (tg && typeof tg.sendData === "function") {
+        tg.sendData(JSON.stringify({ url: item.sourceUrl, mode }));
       } else {
-        window.open(shareUrl, "_blank");
+        openInAppMedia(id, "video");
+      }
+    }
+
+    function openInAppMedia(id, kind) {
+      const item = downloads.find((d) => d.id === id);
+      const box = document.getElementById(`player-${id}`);
+      if (!item || !box) return;
+
+      let mediaHtml = "";
+      let label = "";
+
+      if (kind === "video") {
+        label = "HD Video (In-App)";
+        mediaHtml = `<video src="${item.video_hd || item.video_sd}" controls autoplay playsinline></video>`;
+      } else if (kind === "sd") {
+        label = "SD Preview (In-App)";
+        mediaHtml = `<video src="${item.video_sd || item.video_hd}" controls autoplay playsinline></video>`;
+      } else if (kind === "audio") {
+        label = "Audio Track (In-App)";
+        mediaHtml = `<audio src="${item.music}" controls autoplay style="height:44px;"></audio>`;
+      } else if (kind === "cover") {
+        label = "Cover Image (In-App)";
+        mediaHtml = `<img src="${item.thumbnail}" alt="Cover" />`;
+      }
+
+      box.innerHTML = `
+        ${mediaHtml}
+        <div class="inapp-player-bar">
+          <span>${label}</span>
+          <button class="pill-btn pill-paste" style="padding:4px 10px; font-size:0.74rem;" onclick="closePlayer(${id})">Close</button>
+        </div>
+      `;
+      box.style.display = "block";
+    }
+
+    function closePlayer(id) {
+      const box = document.getElementById(`player-${id}`);
+      if (box) {
+        box.innerHTML = "";
+        box.style.display = "none";
       }
     }
 
@@ -664,8 +750,10 @@
       const item = downloads.find((d) => d.id === id);
       if (!item) return;
       const target = item.sourceUrl || item.video_hd;
-      if (navigator.share) {
-        navigator.share({ title: "TikTok Media", url: target }).catch(() => {});
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(target)}&text=${encodeURIComponent("@" + item.username)}`);
+      } else if (navigator.share) {
+        navigator.share({ title: "TikSaveHD", url: target }).catch(() => {});
       } else {
         copyText(target, "Link copied");
       }
@@ -728,10 +816,6 @@
       }
 
       downloads.forEach((item) => {
-        const saveHref = item.video_hd || item.images?.[0] || "#";
-        const audioHref = item.music || "#";
-        const coverHref = item.thumbnail || "#";
-
         const card = document.createElement("div");
         card.className = "dl-card";
         card.innerHTML = `
@@ -744,16 +828,17 @@
             <button class="collapse-btn" onclick="toggleCollapse(${item.id})">${item.collapsed ? "⌄" : "⌃"}</button>
           </div>
           ${item.collapsed ? "" : `
+            <div id="player-${item.id}" class="inapp-player"></div>
             <div class="action-grid">
-              <button class="grid-btn primary-tile" onclick="sendToChat(${item.id})">➤<span>Send to chat</span></button>
-              <a class="grid-btn" href="${saveHref}" target="_blank" download>⬇<span>Save</span></a>
+              <button class="grid-btn primary-tile" onclick="sendToChat(${item.id}, 'all')">➤<span>Send to chat</span></button>
+              <button class="grid-btn" onclick="openInAppMedia(${item.id}, 'video')">⬇<span>Watch / Save</span></button>
               <button class="grid-btn" onclick="shareItem(${item.id})">↪<span>Share</span></button>
-              <a class="grid-btn" href="${audioHref}" target="_blank">♪<span>Audio</span></a>
-              <a class="grid-btn" href="${coverHref}" target="_blank">🖼<span>Cover</span></a>
+              <button class="grid-btn" onclick="openInAppMedia(${item.id}, 'audio')">♪<span>Audio</span></button>
+              <button class="grid-btn" onclick="openInAppMedia(${item.id}, 'cover')">🖼<span>Cover</span></button>
               <button class="grid-btn" onclick="showCaption(${item.id})">≡<span>Caption</span></button>
               <button class="grid-btn" onclick="copyLink(${item.id})">🔗<span>Copy link</span></button>
               <button class="grid-btn" onclick="reportItem(${item.id})">⚑<span>Report</span></button>
-              <a class="grid-btn" href="${item.video_sd || saveHref}" target="_blank">▶<span>SD / Preview</span></a>
+              <button class="grid-btn" onclick="openInAppMedia(${item.id}, 'sd')">▶<span>SD Preview</span></button>
             </div>
             ${item.type === "images" && item.images?.length ? `
               <div class="photo-strip">
@@ -776,7 +861,7 @@
     }
 
     function shareBot() {
-      const botLink = "https://t.me/TikSaveHD_bot";
+      const botLink = `https://t.me/${BOT_USERNAME}`;
       if (tg && tg.openTelegramLink) {
         tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(botLink)}&text=${encodeURIComponent("Download TikTok HD videos without watermark")}`);
       } else {
@@ -788,7 +873,7 @@
       currentLang = currentLang === "en" ? "bn" : "en";
       document.getElementById("langLabel").textContent = currentLang === "en" ? "English ›" : "বাংলা ›";
       document.getElementById("pasteDownloadBtn").textContent = currentLang === "en" ? "Paste & download" : "পেস্ট ও ডাউনলোড";
-      document.getElementById("feedbackQ").textContent = currentLang === "en" ? "Enjoying this downloader?" : "বটটি কি ভালো লাগছে?";
+      document.getElementById("feedbackQ").textContent = currentLang === "en" ? `Enjoying @${BOT_USERNAME}?` : `@${BOT_USERNAME} কি ভালো লাগছে?`;
     }
 
     function sendFeedback(type) {

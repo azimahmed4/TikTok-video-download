@@ -7,19 +7,16 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0d0f12;
-      --surface: #16191e;
-      --surface-2: #1f232a;
-      --border: #2a2f38;
-      --text-primary: #f1f3f5;
-      --text-secondary: #9aa1ac;
-      --btn-primary-bg: #e2e8f0;
-      --btn-primary-text: #0d0f12;
-      --btn-primary-hover: #cbd5e1;
-      --btn-secondary-bg: #232830;
-      --btn-secondary-hover: #2c323c;
-      --btn-accent-bg: #263238;
-      --btn-accent-text: #b2dfdb;
+      --bg: #0c0f14;
+      --card: #141922;
+      --card-2: #1c2330;
+      --border: #273040;
+      --text: #eef2f6;
+      --muted: #8f9bb0;
+      --soft-accent: #d8e2ec;
+      --soft-accent-dark: #0c0f14;
+      --mint: #99d5c9;
+      --mint-bg: #172a2a;
     }
 
     * {
@@ -31,439 +28,775 @@
 
     body {
       background-color: var(--bg);
-      color: var(--text-primary);
+      color: var(--text);
       min-height: 100vh;
+      padding: 18px 14px 96px 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      padding: 40px 16px;
+      gap: 18px;
     }
 
-    .container {
-      width: 100%;
-      max-width: 500px;
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 32px;
-    }
-
-    header h1 {
-      font-size: 1.65rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-    }
-
-    header p {
-      color: var(--text-secondary);
-      font-size: 0.9rem;
-      margin-top: 6px;
-    }
-
-    /* Pill Search Input */
-    .search-bar {
+    /* Top Brand Banner */
+    .hero {
       display: flex;
       align-items: center;
-      background-color: var(--surface);
-      border: 1px solid var(--border);
+      gap: 14px;
+      padding: 4px 2px;
+    }
+
+    .hero-badge {
+      width: 48px;
+      height: 48px;
       border-radius: 9999px;
-      padding: 6px 6px 6px 18px;
-      gap: 8px;
-      margin-bottom: 18px;
-      transition: border-color 0.2s;
-    }
-
-    .search-bar:focus-within {
-      border-color: #4b5563;
-    }
-
-    input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--text-primary);
-      font-size: 0.92rem;
-      outline: none;
-      min-width: 0;
-    }
-
-    input::placeholder {
-      color: #646b75;
-    }
-
-    .paste-btn {
-      background-color: var(--surface-2);
-      color: var(--text-secondary);
-      border: none;
-      border-radius: 9999px;
-      padding: 8px 14px;
-      font-size: 0.8rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .paste-btn:hover {
-      color: var(--text-primary);
-      background-color: #292e37;
-    }
-
-    .submit-btn {
-      background-color: var(--btn-primary-bg);
-      color: var(--btn-primary-text);
-      border: none;
-      border-radius: 9999px;
-      padding: 10px 22px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s;
-      white-space: nowrap;
-    }
-
-    .submit-btn:hover {
-      background-color: var(--btn-primary-hover);
-    }
-
-    .submit-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .error-box {
-      background-color: #231719;
-      border: 1px solid #3f2327;
-      color: #e5a9af;
-      padding: 12px 18px;
-      border-radius: 16px;
-      text-align: center;
-      font-size: 0.88rem;
-      display: none;
-      margin-bottom: 18px;
-    }
-
-    /* Result Card */
-    .result-card {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 20px;
-      display: none;
-      animation: fadeIn 0.25s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .meta-row {
+      background-color: var(--mint-bg);
+      border: 1px solid #294846;
+      color: var(--mint);
       display: flex;
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-
-    .thumb {
-      width: 84px;
-      height: 112px;
-      object-fit: cover;
-      border-radius: 14px;
-      background-color: var(--surface-2);
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
       flex-shrink: 0;
     }
 
-    .meta-details {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-width: 0;
+    .hero h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
     }
 
-    .author {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .caption {
+    .hero p {
       font-size: 0.84rem;
-      color: var(--text-secondary);
-      line-height: 1.45;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      margin: 6px 0;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
-    .stats {
-      display: flex;
-      gap: 14px;
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-    }
-
-    /* Rounded Pill Action Buttons */
-    .actions {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .btn-pill {
-      display: block;
-      width: 100%;
-      text-align: center;
-      text-decoration: none;
-      padding: 12px 20px;
-      border-radius: 9999px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      transition: 0.2s;
-    }
-
-    .btn-pill:active {
-      transform: scale(0.99);
-    }
-
-    .btn-main {
-      background-color: var(--btn-primary-bg);
-      color: var(--btn-primary-text);
-    }
-
-    .btn-main:hover {
-      background-color: var(--btn-primary-hover);
-    }
-
-    .btn-sub {
-      background-color: var(--btn-secondary-bg);
-      color: var(--text-primary);
+    /* Search & Paste Bar */
+    .input-card {
+      background-color: var(--card);
       border: 1px solid var(--border);
-    }
-
-    .btn-sub:hover {
-      background-color: var(--btn-secondary-hover);
-    }
-
-    .btn-audio {
-      background-color: var(--btn-accent-bg);
-      color: var(--btn-accent-text);
-    }
-
-    .btn-audio:hover {
-      background-color: #2f3e46;
-    }
-
-    /* Slideshow Images */
-    .gallery-label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 12px;
-    }
-
-    .image-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .img-card {
-      background-color: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 8px;
+      border-radius: 20px;
+      padding: 10px 12px;
       display: flex;
-      flex-direction: column;
+      align-items: center;
       gap: 8px;
     }
 
-    .img-card img {
-      width: 100%;
-      height: 190px;
-      object-fit: cover;
-      border-radius: 10px;
+    .input-card input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+      padding: 6px;
+      min-width: 0;
     }
 
-    .img-dl-btn {
-      display: block;
-      text-align: center;
-      text-decoration: none;
-      background-color: var(--btn-primary-bg);
-      color: var(--btn-primary-text);
+    .input-card input::placeholder {
+      color: #657187;
+    }
+
+    .pill-btn {
+      border: none;
       border-radius: 9999px;
-      padding: 7px 12px;
+      padding: 9px 15px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.18s;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .pill-paste {
+      background-color: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .pill-paste:hover {
+      background-color: #242d3d;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .error-msg {
+      background-color: #26171a;
+      border: 1px solid #49252c;
+      color: #ebb2bc;
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-size: 0.84rem;
+      display: none;
+    }
+
+    /* Download Item Card */
+    .dl-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .dl-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .dl-thumb {
+      width: 52px;
+      height: 68px;
+      border-radius: 12px;
+      object-fit: cover;
+      background-color: var(--card-2);
+      flex-shrink: 0;
+    }
+
+    .dl-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .dl-author {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .dl-sub {
       font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .collapse-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    /* 3-Column Action Grid */
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .grid-btn {
+      background-color: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 10px 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: 0.18s;
+    }
+
+    .grid-btn:hover {
+      background-color: #242d3d;
+    }
+
+    .grid-btn.primary-tile {
+      background-color: var(--soft-accent);
+      color: var(--soft-accent-dark);
+      border-color: var(--soft-accent);
+    }
+
+    .grid-btn.primary-tile:hover {
+      background-color: #c5d3e0;
+    }
+
+    /* Slideshow Preview Box inside Card */
+    .photo-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .photo-strip a {
+      display: block;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .photo-strip img {
+      width: 100%;
+      height: 92px;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Toolbots Menu List */
+    .menu-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+    }
+
+    .menu-row {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.15s;
+    }
+
+    .menu-row:last-child {
+      border-bottom: none;
+    }
+
+    .menu-row:hover {
+      background-color: var(--card-2);
+    }
+
+    .menu-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .menu-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background-color: var(--card-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+    }
+
+    .menu-title {
+      font-size: 0.88rem;
       font-weight: 600;
     }
 
-    footer {
-      margin-top: 36px;
-      text-align: center;
-      color: #5c636e;
+    .menu-desc {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .menu-right {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* BSC USDT Support Box */
+    .support-panel {
+      display: none;
+      background-color: var(--card-2);
+      border-top: 1px solid var(--border);
+      padding: 14px 16px;
+    }
+
+    .usdt-box {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-family: monospace;
       font-size: 0.78rem;
+      color: var(--mint);
+      word-break: break-all;
+      margin: 8px 0 10px 0;
+    }
+
+    /* Feedback Box */
+    .feedback-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .feedback-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .thumb-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .thumb-btn {
+      background-color: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 22px;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .thumb-btn.active {
+      border-color: var(--mint);
+      background-color: var(--mint-bg);
+    }
+
+    .disclaimer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #6b768c;
+      line-height: 1.5;
+      padding: 0 8px;
+    }
+
+    .disclaimer a {
+      color: var(--muted);
+      text-decoration: underline;
+    }
+
+    /* Fixed Bottom Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(12, 15, 20, 0.92);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .bottom-cta {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--soft-accent);
+      color: var(--soft-accent-dark);
+      border: none;
+      border-radius: 9999px;
+      padding: 13px 20px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .bottom-cta:disabled {
+      opacity: 0.55;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>TikTok Downloader</h1>
-      <p>Clean, fast & watermark-free video and photo downloads</p>
-    </header>
-
-    <div class="search-bar">
-      <input type="url" id="urlInput" placeholder="Paste TikTok link here..." />
-      <button class="paste-btn" onclick="pasteLink()">Paste</button>
-      <button class="submit-btn" id="fetchBtn" onclick="fetchTikTok()">Download</button>
+  <div class="app">
+    <div class="hero">
+      <div class="hero-badge">TT</div>
+      <div>
+        <h1 id="appTitle">TikToks</h1>
+        <p id="appSubtitle">Save TikTok videos & photos in HD, no watermark</p>
+      </div>
     </div>
 
-    <div id="errorBox" class="error-box"></div>
+    <div class="input-card">
+      <input type="url" id="urlInput" placeholder="Paste a TikTok link" />
+      <button class="pill-btn pill-paste" onclick="pasteOnly()">Paste</button>
+    </div>
 
-    <div id="resultCard" class="result-card">
-      <div class="meta-row">
-        <img id="thumb" class="thumb" src="" alt="Thumbnail" />
-        <div class="meta-details">
-          <div>
-            <div id="author" class="author">@username</div>
-            <div id="caption" class="caption"></div>
+    <div id="errorBox" class="error-msg"></div>
+
+    <!-- MY DOWNLOADS -->
+    <div>
+      <div class="section-label">
+        <span>MY DOWNLOADS</span>
+        <span id="dlCount">0</span>
+      </div>
+      <div id="downloadsList"></div>
+    </div>
+
+    <!-- TOOLBOTS MENU -->
+    <div>
+      <div class="section-label">
+        <span>TOOLBOTS</span>
+      </div>
+      <div class="menu-card">
+        <button class="menu-row" onclick="toggleSupport()">
+          <div class="menu-left">
+            <div class="menu-icon">💎</div>
+            <div>
+              <div class="menu-title">Support the bot</div>
+              <div class="menu-desc">Tip via BSC USDT (BEP-20) to keep it ad-free</div>
+            </div>
           </div>
-          <div class="stats">
-            <span id="views">0 views</span>
-            <span id="likes">0 likes</span>
-            <span id="comments">0 comments</span>
-          </div>
+          <div class="menu-right">›</div>
+        </button>
+
+        <div id="supportPanel" class="support-panel">
+          <div style="font-size:0.78rem; color:var(--muted);">Network: <b>BNB Smart Chain (BSC / BEP-20) — USDT</b></div>
+          <div id="usdtAddress" class="usdt-box">0xYOUR_BSC_USDT_BEP20_ADDRESS_HERE</div>
+          <button class="pill-btn pill-paste" style="width:100%;" onclick="copyUsdt()">Copy BSC USDT Address</button>
         </div>
-      </div>
 
-      <!-- Video Download Buttons -->
-      <div id="videoSection" class="actions" style="display:none;">
-        <a id="btnHd" class="btn-pill btn-main" href="#" target="_blank">Download HD Video (No Watermark)</a>
-        <a id="btnSd" class="btn-pill btn-sub" href="#" target="_blank">Download Standard Video</a>
-      </div>
+        <a id="devChannelLink" class="menu-row" href="https://t.me/your_developer_channel" target="_blank">
+          <div class="menu-left">
+            <div class="menu-icon">📢</div>
+            <div>
+              <div class="menu-title">Developer channel</div>
+              <div class="menu-desc">Updates, new tools & announcements</div>
+            </div>
+          </div>
+          <div class="menu-right">›</div>
+        </a>
 
-      <!-- Photo Slideshow Grid -->
-      <div id="imageSection" style="display:none;">
-        <div id="galleryCount" class="gallery-label">Photos</div>
-        <div id="imageGrid" class="image-grid"></div>
-      </div>
+        <button class="menu-row" onclick="shareBot()">
+          <div class="menu-left">
+            <div class="menu-icon">↗</div>
+            <div>
+              <div class="menu-title">Share the bot</div>
+              <div class="menu-desc">Send it to a friend</div>
+            </div>
+          </div>
+          <div class="menu-right">›</div>
+        </button>
 
-      <!-- Audio Download Button -->
-      <div class="actions" style="margin-top: 10px;">
-        <a id="btnMp3" class="btn-pill btn-audio" href="#" target="_blank">Download Audio (MP3)</a>
+        <button class="menu-row" onclick="toggleLanguage()">
+          <div class="menu-left">
+            <div class="menu-icon">🌐</div>
+            <div>
+              <div class="menu-title">Language</div>
+              <div class="menu-desc">Interface language</div>
+            </div>
+          </div>
+          <div id="langLabel" class="menu-right">English ›</div>
+        </button>
       </div>
     </div>
 
-    <footer>
-      TikTok Media Downloader • Web & Telegram
-    </footer>
+    <!-- FEEDBACK -->
+    <div class="feedback-card">
+      <div id="feedbackQ" class="feedback-title">Enjoying this downloader?</div>
+      <div class="thumb-row">
+        <button id="likeBtn" class="thumb-btn" onclick="sendFeedback('up')">👍</button>
+        <button id="dislikeBtn" class="thumb-btn" onclick="sendFeedback('down')">👎</button>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      Independent tool, not affiliated with TikTok.<br />
+      Content may be protected by copyright. Only save media you have rights to use.<br />
+      <a href="#" onclick="reportLast(event)">Report an issue</a>
+    </div>
+  </div>
+
+  <!-- FIXED BOTTOM CTA -->
+  <div class="bottom-bar">
+    <button id="pasteDownloadBtn" class="bottom-cta" onclick="pasteAndDownload()">Paste & download</button>
   </div>
 
   <script>
+    // ======= CONFIGURE YOUR DETAILS HERE =======
+    const BSC_USDT_ADDRESS = "0x3af61433fdcbd65e24aa8f14b3cfefa858725203";
+    const DEVELOPER_CHANNEL_URL = "https://t.me/azimahmed_dev";
+    // =========================================
+
+    document.getElementById("usdtAddress").textContent = BSC_USDT_ADDRESS;
+    document.getElementById("devChannelLink").href = DEVELOPER_CHANNEL_URL;
+
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
     }
 
-    function formatNum(num) {
-      if (!num) return '0';
-      if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
-      if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
-      return num.toString();
+    let currentLang = "en";
+    let downloads = JSON.parse(localStorage.getItem("tt_downloads") || "[]");
+
+    function showError(msg) {
+      const box = document.getElementById("errorBox");
+      box.textContent = msg;
+      box.style.display = "block";
     }
 
-    async function pasteLink() {
-      const input = document.getElementById('urlInput');
-      input.focus();
+    function clearError() {
+      const box = document.getElementById("errorBox");
+      box.style.display = "none";
+      box.textContent = "";
+    }
+
+    async function readClipboardSafe() {
       if (navigator.clipboard && navigator.clipboard.readText) {
         try {
-          const text = await navigator.clipboard.readText();
-          if (text) {
-            input.value = text.trim();
-            return;
-          }
+          const txt = await navigator.clipboard.readText();
+          if (txt && txt.trim()) return txt.trim();
         } catch (_) {}
       }
-      input.placeholder = 'Press Ctrl+V or tap & hold to paste link...';
+      return "";
     }
 
-    async function fetchTikTok() {
-      const url = document.getElementById('urlInput').value.trim();
-      const btn = document.getElementById('fetchBtn');
-      const errorBox = document.getElementById('errorBox');
-      const resultCard = document.getElementById('resultCard');
-      const videoSection = document.getElementById('videoSection');
-      const imageSection = document.getElementById('imageSection');
-      const imageGrid = document.getElementById('imageGrid');
+    async function pasteOnly() {
+      const input = document.getElementById("urlInput");
+      input.focus();
+      const clip = await readClipboardSafe();
+      if (clip) {
+        input.value = clip;
+      } else {
+        input.placeholder = "Tap & hold or press Ctrl+V to paste link...";
+      }
+    }
 
-      errorBox.style.display = 'none';
-      resultCard.style.display = 'none';
-      videoSection.style.display = 'none';
-      imageSection.style.display = 'none';
-      imageGrid.innerHTML = '';
-
+    async function pasteAndDownload() {
+      clearError();
+      const input = document.getElementById("urlInput");
+      if (!input.value.trim()) {
+        const clip = await readClipboardSafe();
+        if (clip) input.value = clip;
+      }
+      const url = input.value.trim();
       if (!url) {
-        errorBox.textContent = 'Please enter a valid TikTok URL.';
-        errorBox.style.display = 'block';
+        input.focus();
+        showError("Paste a TikTok link first.");
         return;
       }
 
+      const btn = document.getElementById("pasteDownloadBtn");
       btn.disabled = true;
-      btn.textContent = 'Loading...';
+      btn.textContent = "Fetching...";
 
       try {
         const res = await fetch(`/api/download?link=${encodeURIComponent(url)}`);
         const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to fetch link.");
 
-        if (!res.ok) throw new Error(data.error || 'Unable to fetch media.');
+        const item = {
+          id: Date.now(),
+          sourceUrl: url,
+          timeLabel: "Just now",
+          duration: data.duration || "0:00",
+          username: data.username || "unknown",
+          title: data.title || "TikTok Post",
+          thumbnail: data.thumbnail || "",
+          video_hd: data.video_hd || "",
+          video_sd: data.video_sd || "",
+          music: data.music || "",
+          images: data.images || [],
+          type: data.type || "video",
+          collapsed: false,
+        };
 
-        document.getElementById('thumb').src = data.thumbnail || '';
-        document.getElementById('author').textContent = '@' + data.username;
-        document.getElementById('caption').textContent = data.title || 'TikTok Post';
-        document.getElementById('views').textContent = formatNum(data.views) + ' views';
-        document.getElementById('likes').textContent = formatNum(data.likes) + ' likes';
-        document.getElementById('comments').textContent = formatNum(data.comments) + ' comments';
-
-        if (data.type === 'images' && data.images?.length > 0) {
-          document.getElementById('galleryCount').textContent = `Slideshow Photos (${data.images.length})`;
-          data.images.forEach((imgUrl, index) => {
-            const item = document.createElement('div');
-            item.className = 'img-card';
-            item.innerHTML = `
-              <img src="${imgUrl}" alt="Photo ${index + 1}" loading="lazy" />
-              <a class="img-dl-btn" href="${imgUrl}" target="_blank">Download #${index + 1}</a>
-            `;
-            imageGrid.appendChild(item);
-          });
-          imageSection.style.display = 'block';
-        } else {
-          document.getElementById('btnHd').href = data.video_hd || '#';
-          document.getElementById('btnSd').href = data.video_sd || '#';
-          videoSection.style.display = 'flex';
-        }
-
-        const btnMp3 = document.getElementById('btnMp3');
-        if (data.music) {
-          btnMp3.href = data.music;
-          btnMp3.style.display = 'block';
-        } else {
-          btnMp3.style.display = 'none';
-        }
-
-        resultCard.style.display = 'block';
+        downloads.unshift(item);
+        downloads = downloads.slice(0, 15);
+        localStorage.setItem("tt_downloads", JSON.stringify(downloads));
+        input.value = "";
+        renderDownloads();
       } catch (err) {
-        errorBox.textContent = err.message;
-        errorBox.style.display = 'block';
+        showError(err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Download';
+        btn.textContent = currentLang === "en" ? "Paste & download" : "পেস্ট ও ডাউনলোড";
       }
     }
+
+    function toggleCollapse(id) {
+      downloads = downloads.map((d) => (d.id === id ? { ...d, collapsed: !d.collapsed } : d));
+      renderDownloads();
+    }
+
+    function sendToChat(id) {
+      const item = downloads.find((d) => d.id === id);
+      if (!item) return;
+      const shareUrl = item.video_hd || item.images?.[0] || item.sourceUrl;
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent("@" + item.username)}`);
+      } else {
+        window.open(shareUrl, "_blank");
+      }
+    }
+
+    function shareItem(id) {
+      const item = downloads.find((d) => d.id === id);
+      if (!item) return;
+      const target = item.sourceUrl || item.video_hd;
+      if (navigator.share) {
+        navigator.share({ title: "TikTok Media", url: target }).catch(() => {});
+      } else {
+        copyText(target, "Link copied");
+      }
+    }
+
+    function showCaption(id) {
+      const item = downloads.find((d) => d.id === id);
+      if (!item) return;
+      const cap = item.title || "(No caption)";
+      if (tg && tg.showAlert) {
+        tg.showAlert(cap);
+      } else {
+        alert(cap);
+      }
+    }
+
+    function copyLink(id) {
+      const item = downloads.find((d) => d.id === id);
+      if (!item) return;
+      copyText(item.video_hd || item.sourceUrl, "Download link copied");
+    }
+
+    function reportItem(id) {
+      const item = downloads.find((d) => d.id === id);
+      fetch("/api/report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ itemId: id, url: item?.sourceUrl || "" }),
+      }).catch(() => {});
+      if (tg && tg.showAlert) {
+        tg.showAlert("Report submitted. Thank you.");
+      } else {
+        alert("Report submitted.");
+      }
+    }
+
+    function reportLast(e) {
+      e.preventDefault();
+      reportItem(downloads[0]?.id || 0);
+    }
+
+    function copyText(text, toastLabel) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          if (tg && tg.showPopup) {
+            tg.showPopup({ message: toastLabel });
+          }
+        }).catch(() => {});
+      }
+    }
+
+    function renderDownloads() {
+      const list = document.getElementById("downloadsList");
+      document.getElementById("dlCount").textContent = downloads.length;
+      list.innerHTML = "";
+
+      if (downloads.length === 0) {
+        list.innerHTML = `<div style="background:var(--card);border:1px solid var(--border);border-radius:20px;padding:18px;text-align:center;color:var(--muted);font-size:0.84rem;">No recent downloads yet. Tap "Paste & download" below.</div>`;
+        return;
+      }
+
+      downloads.forEach((item) => {
+        const saveHref = item.video_hd || item.images?.[0] || "#";
+        const audioHref = item.music || "#";
+        const coverHref = item.thumbnail || "#";
+
+        const card = document.createElement("div");
+        card.className = "dl-card";
+        card.innerHTML = `
+          <div class="dl-top">
+            <img class="dl-thumb" src="${item.thumbnail}" alt="thumb" />
+            <div class="dl-meta">
+              <div class="dl-author">@${item.username}</div>
+              <div class="dl-sub">${item.timeLabel} · ${item.duration} · ${item.title}</div>
+            </div>
+            <button class="collapse-btn" onclick="toggleCollapse(${item.id})">${item.collapsed ? "⌄" : "⌃"}</button>
+          </div>
+          ${item.collapsed ? "" : `
+            <div class="action-grid">
+              <button class="grid-btn primary-tile" onclick="sendToChat(${item.id})">➤<span>Send to chat</span></button>
+              <a class="grid-btn" href="${saveHref}" target="_blank" download>⬇<span>Save</span></a>
+              <button class="grid-btn" onclick="shareItem(${item.id})">↪<span>Share</span></button>
+              <a class="grid-btn" href="${audioHref}" target="_blank">♪<span>Audio</span></a>
+              <a class="grid-btn" href="${coverHref}" target="_blank">🖼<span>Cover</span></a>
+              <button class="grid-btn" onclick="showCaption(${item.id})">≡<span>Caption</span></button>
+              <button class="grid-btn" onclick="copyLink(${item.id})">🔗<span>Copy link</span></button>
+              <button class="grid-btn" onclick="reportItem(${item.id})">⚑<span>Report</span></button>
+              <a class="grid-btn" href="${item.video_sd || saveHref}" target="_blank">▶<span>SD / Preview</span></a>
+            </div>
+            ${item.type === "images" && item.images?.length ? `
+              <div class="photo-strip">
+                ${item.images.map((img, i) => `<a href="${img}" target="_blank"><img src="${img}" alt="Photo ${i + 1}" /></a>`).join("")}
+              </div>
+            ` : ""}
+          `}
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function toggleSupport() {
+      const panel = document.getElementById("supportPanel");
+      panel.style.display = panel.style.display === "block" ? "none" : "block";
+    }
+
+    function copyUsdt() {
+      copyText(BSC_USDT_ADDRESS, "BSC USDT address copied");
+    }
+
+    function shareBot() {
+      const botLink = "https://t.me/TikSaveHD_bot";
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(botLink)}&text=${encodeURIComponent("Download TikTok HD videos without watermark")}`);
+      } else {
+        copyText(botLink, "Bot link copied");
+      }
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === "en" ? "bn" : "en";
+      document.getElementById("langLabel").textContent = currentLang === "en" ? "English ›" : "বাংলা ›";
+      document.getElementById("pasteDownloadBtn").textContent = currentLang === "en" ? "Paste & download" : "পেস্ট ও ডাউনলোড";
+      document.getElementById("feedbackQ").textContent = currentLang === "en" ? "Enjoying this downloader?" : "বটটি কি ভালো লাগছে?";
+    }
+
+    function sendFeedback(type) {
+      document.getElementById("likeBtn").classList.toggle("active", type === "up");
+      document.getElementById("dislikeBtn").classList.toggle("active", type === "down");
+    }
+
+    renderDownloads();
   </script>
 </body>
 </html>

@@ -208,35 +208,6 @@
       font-size: 0.85rem;
     }
 
-    /* In-App Media Player / Preview */
-    .inapp-player {
-      display: none;
-      background-color: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px;
-      margin-bottom: 10px;
-    }
-
-    .inapp-player video,
-    .inapp-player audio,
-    .inapp-player img {
-      width: 100%;
-      border-radius: 12px;
-      max-height: 270px;
-      object-fit: contain;
-      background-color: var(--bg);
-    }
-
-    .inapp-player-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 8px;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
     /* 3-Column Action Grid */
     .action-grid {
       display: grid;
@@ -595,6 +566,14 @@
     let currentLang = "en";
     let downloads = JSON.parse(localStorage.getItem("tt_downloads") || "[]");
 
+    function notify(msg) {
+      if (tg && tg.showPopup) {
+        tg.showPopup({ message: msg });
+      } else {
+        showError(msg);
+      }
+    }
+
     function showError(msg) {
       const box = document.getElementById("errorBox");
       box.textContent = msg;
@@ -605,6 +584,11 @@
       const box = document.getElementById("errorBox");
       box.style.display = "none";
       box.textContent = "";
+    }
+
+    function buildProxyUrl(rawUrl, filename) {
+      if (!rawUrl) return "#";
+      return `/api/proxy_download?url=${encodeURIComponent(rawUrl)}&filename=${encodeURIComponent(filename)}`;
     }
 
     async function readClipboardSafe() {
@@ -696,66 +680,60 @@
       renderDownloads();
     }
 
-    function sendToChat(id, mode = "all") {
+    async function sendToChat(id) {
       const item = downloads.find((d) => d.id === id);
       if (!item) return;
+
+      const userId = tg?.initDataUnsafe?.user?.id;
+      if (userId) {
+        try {
+          const res = await fetch("/api/send_to_chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ user_id: userId, url: item.sourceUrl }),
+          });
+          if (res.ok) {
+            notify("Sent! Video is arriving in your bot chat.");
+            return;
+          }
+        } catch (_) {}
+      }
+
+      // Fallback if opened outside Telegram Mini App
       if (tg && typeof tg.sendData === "function") {
-        tg.sendData(JSON.stringify({ url: item.sourceUrl, mode }));
+        tg.sendData(JSON.stringify({ url: item.sourceUrl }));
       } else {
-        openInAppMedia(id, "video");
+        window.open(`https://t.me/${BOT_USERNAME}`, "_blank");
       }
     }
 
-    function openInAppMedia(id, kind) {
-      const item = downloads.find((d) => d.id === id);
-      const box = document.getElementById(`player-${id}`);
-      if (!item || !box) return;
-
-      let mediaHtml = "";
-      let label = "";
-
-      if (kind === "video") {
-        label = "HD Video (In-App)";
-        mediaHtml = `<video src="${item.video_hd || item.video_sd}" controls autoplay playsinline></video>`;
-      } else if (kind === "sd") {
-        label = "SD Preview (In-App)";
-        mediaHtml = `<video src="${item.video_sd || item.video_hd}" controls autoplay playsinline></video>`;
-      } else if (kind === "audio") {
-        label = "Audio Track (In-App)";
-        mediaHtml = `<audio src="${item.music}" controls autoplay style="height:44px;"></audio>`;
-      } else if (kind === "cover") {
-        label = "Cover Image (In-App)";
-        mediaHtml = `<img src="${item.thumbnail}" alt="Cover" />`;
-      }
-
-      box.innerHTML = `
-        ${mediaHtml}
-        <div class="inapp-player-bar">
-          <span>${label}</span>
-          <button class="pill-btn pill-paste" style="padding:4px 10px; font-size:0.74rem;" onclick="closePlayer(${id})">Close</button>
-        </div>
-      `;
-      box.style.display = "block";
-    }
-
-    function closePlayer(id) {
-      const box = document.getElementById(`player-${id}`);
-      if (box) {
-        box.innerHTML = "";
-        box.style.display = "none";
-      }
-    }
-
-    function shareItem(id) {
+    async function shareItem(id) {
       const item = downloads.find((d) => d.id === id);
       if (!item) return;
-      const target = item.sourceUrl || item.video_hd;
+      const directVideo = item.video_hd || item.images?.[0] || item.sourceUrl;
+      const shareCaption = `🎬 @${item.username} — Downloaded via @${BOT_USERNAME}`;
+
+      // Try native file share on mobile first
+      if (navigator.canShare && item.video_hd) {
+        try {
+          const proxyUrl = buildProxyUrl(item.video_hd, `${item.username}_TikSaveHD.mp4`);
+          const blobRes = await fetch(proxyUrl);
+          const blob = await blobRes.blob();
+          const file = new File([blob], `${item.username}_TikSaveHD.mp4`, { type: "video/mp4" });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: "TikSaveHD Video", text: shareCaption });
+            return;
+          }
+        } catch (_) {}
+      }
+
+      // Telegram direct video share
       if (tg && tg.openTelegramLink) {
-        tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(target)}&text=${encodeURIComponent("@" + item.username)}`);
+        tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(directVideo)}&text=${encodeURIComponent(shareCaption)}`);
       } else if (navigator.share) {
-        navigator.share({ title: "TikSaveHD", url: target }).catch(() => {});
+        navigator.share({ title: "TikSaveHD Video", text: shareCaption, url: directVideo }).catch(() => {});
       } else {
-        copyText(target, "Link copied");
+        copyText(directVideo, "Video link copied to share");
       }
     }
 
@@ -773,7 +751,7 @@
     function copyLink(id) {
       const item = downloads.find((d) => d.id === id);
       if (!item) return;
-      copyText(item.video_hd || item.sourceUrl, "Download link copied");
+      copyText(item.video_hd || item.sourceUrl, "Direct video link copied");
     }
 
     function reportItem(id) {
@@ -798,9 +776,7 @@
     function copyText(text, toastLabel) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
-          if (tg && tg.showPopup) {
-            tg.showPopup({ message: toastLabel });
-          }
+          notify(toastLabel);
         }).catch(() => {});
       }
     }
@@ -816,6 +792,12 @@
       }
 
       downloads.forEach((item) => {
+        const safeUser = item.username.replace(/[^a-zA-Z0-9_-]/g, "") || "tiktok";
+        const hdDownloadUrl = buildProxyUrl(item.video_hd || item.images?.[0], `${safeUser}_HD.mp4`);
+        const sdDownloadUrl = buildProxyUrl(item.video_sd || item.video_hd, `${safeUser}_SD.mp4`);
+        const audioDownloadUrl = buildProxyUrl(item.music, `${safeUser}_audio.mp3`);
+        const coverDownloadUrl = buildProxyUrl(item.thumbnail, `${safeUser}_cover.jpg`);
+
         const card = document.createElement("div");
         card.className = "dl-card";
         card.innerHTML = `
@@ -828,21 +810,20 @@
             <button class="collapse-btn" onclick="toggleCollapse(${item.id})">${item.collapsed ? "⌄" : "⌃"}</button>
           </div>
           ${item.collapsed ? "" : `
-            <div id="player-${item.id}" class="inapp-player"></div>
             <div class="action-grid">
-              <button class="grid-btn primary-tile" onclick="sendToChat(${item.id}, 'all')">➤<span>Send to chat</span></button>
-              <button class="grid-btn" onclick="openInAppMedia(${item.id}, 'video')">⬇<span>Watch / Save</span></button>
+              <button class="grid-btn primary-tile" onclick="sendToChat(${item.id})">➤<span>Send to chat</span></button>
+              <a class="grid-btn" href="${hdDownloadUrl}" download="${safeUser}_HD.mp4">⬇<span>Save HD</span></a>
               <button class="grid-btn" onclick="shareItem(${item.id})">↪<span>Share</span></button>
-              <button class="grid-btn" onclick="openInAppMedia(${item.id}, 'audio')">♪<span>Audio</span></button>
-              <button class="grid-btn" onclick="openInAppMedia(${item.id}, 'cover')">🖼<span>Cover</span></button>
+              <a class="grid-btn" href="${audioDownloadUrl}" download="${safeUser}_audio.mp3">♪<span>Audio</span></a>
+              <a class="grid-btn" href="${coverDownloadUrl}" download="${safeUser}_cover.jpg">🖼<span>Cover</span></a>
               <button class="grid-btn" onclick="showCaption(${item.id})">≡<span>Caption</span></button>
               <button class="grid-btn" onclick="copyLink(${item.id})">🔗<span>Copy link</span></button>
               <button class="grid-btn" onclick="reportItem(${item.id})">⚑<span>Report</span></button>
-              <button class="grid-btn" onclick="openInAppMedia(${item.id}, 'sd')">▶<span>SD Preview</span></button>
+              <a class="grid-btn" href="${sdDownloadUrl}" download="${safeUser}_SD.mp4">▶<span>Save SD</span></a>
             </div>
             ${item.type === "images" && item.images?.length ? `
               <div class="photo-strip">
-                ${item.images.map((img, i) => `<a href="${img}" target="_blank"><img src="${img}" alt="Photo ${i + 1}" /></a>`).join("")}
+                ${item.images.map((img, i) => `<a href="${buildProxyUrl(img, `${safeUser}_photo_${i + 1}.jpg`)}" download="${safeUser}_photo_${i + 1}.jpg"><img src="${img}" alt="Photo ${i + 1}" /></a>`).join("")}
               </div>
             ` : ""}
           `}

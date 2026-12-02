@@ -378,12 +378,18 @@
     }
 
     async function pasteLink() {
-      try {
-        const text = await navigator.clipboard.readText();
-        document.getElementById('urlInput').value = text;
-      } catch (e) {
-        alert('Please paste the link manually.');
+      const input = document.getElementById('urlInput');
+      input.focus();
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        try {
+          const text = await navigator.clipboard.readText();
+          if (text) {
+            input.value = text.trim();
+            return;
+          }
+        } catch (_) {}
       }
+      input.placeholder = 'Press Ctrl+V or tap & hold to paste link...';
     }
 
     async function fetchTikTok() {

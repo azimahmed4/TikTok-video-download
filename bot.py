@@ -37,6 +37,13 @@ def format_number(num: int) -> str:
     return str(num)
 
 
+def format_duration(seconds: int | None) -> str:
+    if not seconds:
+        return "0:00"
+    mins, secs = divmod(int(seconds), 60)
+    return f"{mins}:{secs:02d}"
+
+
 async def fetch_tiktok_data(tiktok_url: str) -> dict:
     async with httpx.AsyncClient(timeout=30.0) as client:
         for attempt in range(2):
@@ -52,6 +59,7 @@ async def fetch_tiktok_data(tiktok_url: str) -> dict:
                     "type": "images" if images else "video",
                     "title": v.get("title", "").strip(),
                     "username": v.get("author", {}).get("unique_id", "unknown"),
+                    "duration": format_duration(v.get("duration", 0)),
                     "views": v.get("play_count", 0),
                     "likes": v.get("digg_count", 0),
                     "comments": v.get("comment_count", 0),
@@ -117,13 +125,11 @@ async def handle_tiktok_link(message: Message):
             f"⏳ <i>This video will be auto-deleted in 10 minutes.</i>"
         )
 
-        # Inline button for Audio & Original Link
         buttons = []
         if music_url:
             buttons.append([InlineKeyboardButton(text="🎵 Download Audio (MP3)", url=music_url)])
         keyboard = InlineKeyboardMarkup(inline_keyboard=buttons) if buttons else None
 
-        # If TikTok post is an image slideshow
         if info["type"] == "images":
             images = info["images"]
             await status_msg.edit_text(
@@ -160,7 +166,6 @@ async def handle_tiktok_link(message: Message):
             await status_msg.delete()
             return
 
-        # Standard TikTok Video flow
         await status_msg.edit_text("📤 <b>Uploading HD video...</b>", parse_mode=ParseMode.HTML)
 
         try:
@@ -186,7 +191,6 @@ async def handle_tiktok_link(message: Message):
 
         await status_msg.delete()
 
-        # Schedule auto-delete
         asyncio.create_task(
             auto_delete_message(sent_video.chat.id, sent_video.message_id, DELETE_AFTER_SECONDS)
         )
@@ -195,7 +199,7 @@ async def handle_tiktok_link(message: Message):
         err_text = html.escape(str(e))
         await status_msg.edit_text(
             f"❌ <b>Failed to download video.</b>\n<code>{err_text}</code>",
-            parse_mode=ParseMode.HTML
+            parse_mode=ParseMode.HTML,
         )
 
 
@@ -217,10 +221,20 @@ async def api_download(request):
         return web.json_response({"error": str(e)}, status=400)
 
 
+async def api_report(request):
+    try:
+        payload = await request.json()
+        print("USER REPORT:", payload)
+        return web.json_response({"status": "ok"})
+    except Exception:
+        return web.json_response({"error": "Invalid report payload"}, status=400)
+
+
 async def start_web_server():
     app = web.Application()
     app.router.add_get("/", index_page)
     app.router.add_get("/api/download", api_download)
+    app.router.add_post("/api/report", api_report)
     runner = web.AppRunner(app)
     await runner.setup()
     port = int(os.getenv("PORT", 8080))

@@ -85,14 +85,19 @@ async def auto_delete_message(chat_id: int, message_id: int, delay: int):
         pass
 
 
-async def deliver_tiktok_media(message: Message, tiktok_url: str, mode: str = "all"):
-    status_msg = await message.reply("⏳ <b>Processing your TikTok link...</b>", parse_mode=ParseMode.HTML)
+async def send_media_to_chat_id(chat_id: int, tiktok_url: str, reply_to_message_id: int | None = None):
+    """Sends full TikTok video/images directly to any Telegram chat_id"""
+    status_msg = await bot.send_message(
+        chat_id=chat_id,
+        text="⏳ <b>Processing your TikTok link...</b>",
+        parse_mode=ParseMode.HTML,
+        reply_to_message_id=reply_to_message_id,
+    )
 
     try:
         info = await fetch_tiktok_data(tiktok_url)
         video_url = info["video_hd"]
         music_url = info["music"]
-        cover_url = info["thumbnail"]
 
         username = html.escape(info["username"])
         title = html.escape(info["title"])
@@ -111,49 +116,12 @@ async def deliver_tiktok_media(message: Message, tiktok_url: str, mode: str = "a
             f"⏳ <i>This video will be auto-deleted in 10 minutes.</i>"
         )
 
-        # Audio only mode from Mini App
-        if mode == "audio" and music_url:
-            await status_msg.edit_text("🎵 <b>Sending audio track...</b>", parse_mode=ParseMode.HTML)
-            try:
-                sent_audio = await message.answer_audio(
-                    audio=music_url,
-                    caption=f"🎵 <b>Audio — @{username}</b>\n⏳ <i>Auto-deleted in 10 minutes.</i>",
-                    parse_mode=ParseMode.HTML,
-                )
-            except Exception:
-                kb = InlineKeyboardMarkup(
-                    inline_keyboard=[[InlineKeyboardButton(text="🎵 Download Audio (MP3)", url=music_url)]]
-                )
-                sent_audio = await message.answer(
-                    f"🎵 <b>Audio — @{username}</b>",
-                    parse_mode=ParseMode.HTML,
-                    reply_markup=kb,
-                )
-            await status_msg.delete()
-            asyncio.create_task(
-                auto_delete_message(sent_audio.chat.id, sent_audio.message_id, DELETE_AFTER_SECONDS)
-            )
-            return
-
-        # Cover only mode from Mini App
-        if mode == "cover" and cover_url:
-            await status_msg.edit_text("🖼 <b>Sending cover image...</b>", parse_mode=ParseMode.HTML)
-            sent_photo = await message.answer_photo(
-                photo=cover_url,
-                caption=f"🖼 <b>Cover — @{username}</b>\n⏳ <i>Auto-deleted in 10 minutes.</i>",
-                parse_mode=ParseMode.HTML,
-            )
-            await status_msg.delete()
-            asyncio.create_task(
-                auto_delete_message(sent_photo.chat.id, sent_photo.message_id, DELETE_AFTER_SECONDS)
-            )
-            return
-
         buttons = []
         if music_url:
             buttons.append([InlineKeyboardButton(text="🎵 Download Audio (MP3)", url=music_url)])
         keyboard = InlineKeyboardMarkup(inline_keyboard=buttons) if buttons else None
 
+        # Photo Slideshow
         if info["type"] == "images":
             images = info["images"]
             await status_msg.edit_text(
@@ -171,15 +139,16 @@ async def deliver_tiktok_media(message: Message, tiktok_url: str, mode: str = "a
                     else:
                         media_group.append(InputMediaPhoto(media=img_url))
 
-                sent_album = await message.answer_media_group(media=media_group)
+                sent_album = await bot.send_media_group(chat_id=chat_id, media=media_group)
                 for m in sent_album:
                     asyncio.create_task(
                         auto_delete_message(m.chat.id, m.message_id, DELETE_AFTER_SECONDS)
                     )
 
             if keyboard:
-                sent_audio = await message.answer(
-                    "🎶 <b>Audio:</b>",
+                sent_audio = await bot.send_message(
+                    chat_id=chat_id,
+                    text="🎶 <b>Audio:</b>",
                     parse_mode=ParseMode.HTML,
                     reply_markup=keyboard,
                 )
@@ -190,10 +159,12 @@ async def deliver_tiktok_media(message: Message, tiktok_url: str, mode: str = "a
             await status_msg.delete()
             return
 
+        # Standard Video
         await status_msg.edit_text("📤 <b>Uploading HD video...</b>", parse_mode=ParseMode.HTML)
 
         try:
-            sent_video = await message.answer_video(
+            sent_video = await bot.send_video(
+                chat_id=chat_id,
                 video=video_url,
                 caption=caption,
                 parse_mode=ParseMode.HTML,
@@ -207,8 +178,9 @@ async def deliver_tiktok_media(message: Message, tiktok_url: str, mode: str = "a
                     *buttons,
                 ]
             )
-            sent_video = await message.answer(
-                f"⚠️ <b>Video is larger than 20MB for direct Telegram upload.</b>\n\n{caption}",
+            sent_video = await bot.send_message(
+                chat_id=chat_id,
+                text=f"⚠️ <b>Video is larger than 20MB for direct Telegram upload.</b>\n\n{caption}",
                 parse_mode=ParseMode.HTML,
                 reply_markup=fallback_kb,
             )
@@ -242,29 +214,24 @@ async def cmd_start(message: Message):
 
 @dp.message(F.web_app_data)
 async def handle_webapp_data(message: Message):
-    """Receives 'Send to chat' / bot actions directly from the Telegram Mini App"""
-    raw = message.web_app_data.data
     try:
-        payload = json.loads(raw)
+        payload = json.loads(message.web_app_data.data)
         link = payload.get("url", "").strip()
-        mode = payload.get("mode", "all")
         match = re.search(TIKTOK_REGEX, link)
         if match:
-            await deliver_tiktok_media(message, match.group(1), mode=mode)
-        else:
-            await message.answer("⚠️ Invalid TikTok link received from Mini App.")
+            await send_media_to_chat_id(message.chat.id, match.group(1))
     except Exception:
-        await message.answer("⚠️ Could not process Mini App request.")
+        pass
 
 
 @dp.message(F.text.regexp(TIKTOK_REGEX))
 async def handle_tiktok_link(message: Message):
     match = re.search(TIKTOK_REGEX, message.text)
-    tiktok_url = match.group(1)
-    await deliver_tiktok_media(message, tiktok_url, mode="all")
+    await send_media_to_chat_id(message.chat.id, match.group(1), reply_to_message_id=message.message_id)
 
 
-# Web server & Website endpoints
+# ==================== WEB SERVER & PROXY ENDPOINTS ====================
+
 async def index_page(request):
     if os.path.exists("index.html"):
         return web.FileResponse("index.html")
@@ -282,6 +249,44 @@ async def api_download(request):
         return web.json_response({"error": str(e)}, status=400)
 
 
+async def api_proxy_download(request):
+    """Forces browser/phone/PC to download the file directly instead of opening a URL"""
+    media_url = request.query.get("url", "").strip()
+    filename = request.query.get("filename", "TikSaveHD_media.mp4").strip()
+    if not media_url:
+        return web.Response(text="Missing URL", status=400)
+
+    try:
+        async with httpx.AsyncClient(timeout=60.0, follow_redirects=True) as client:
+            upstream = await client.get(media_url)
+            content_type = upstream.headers.get("content-type", "application/octet-stream")
+            headers = {
+                "Content-Disposition": f'attachment; filename="{filename}"',
+                "Content-Type": content_type,
+            }
+            return web.Response(body=upstream.content, headers=headers)
+    except Exception as e:
+        return web.Response(text=f"Download failed: {str(e)}", status=502)
+
+
+async def api_send_to_chat(request):
+    """Triggers the bot to send full video/details directly to the user's Telegram chat"""
+    try:
+        data = await request.json()
+        user_id = data.get("user_id")
+        tiktok_url = data.get("url", "").strip()
+        if not user_id or not tiktok_url:
+            return web.json_response({"error": "Missing user_id or url"}, status=400)
+
+        match = re.search(TIKTOK_REGEX, tiktok_url)
+        clean_url = match.group(1) if match else tiktok_url
+
+        asyncio.create_task(send_media_to_chat_id(int(user_id), clean_url))
+        return web.json_response({"status": "sent"})
+    except Exception as e:
+        return web.json_response({"error": str(e)}, status=400)
+
+
 async def api_report(request):
     try:
         payload = await request.json()
@@ -295,6 +300,8 @@ async def start_web_server():
     app = web.Application()
     app.router.add_get("/", index_page)
     app.router.add_get("/api/download", api_download)
+    app.router.add_get("/api/proxy_download", api_proxy_download)
+    app.router.add_post("/api/send_to_chat", api_send_to_chat)
     app.router.add_post("/api/report", api_report)
     runner = web.AppRunner(app)
     await runner.setup()
